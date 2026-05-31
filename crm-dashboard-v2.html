@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM — Client profile (compact)</title>
+    <style>
+      :root {
+        --crm-header-h: 56px;
+        --crm-content-pad-y: 32px;
+        --crm-card-body-h: calc(100vh - var(--crm-header-h) - var(--crm-content-pad-y));
+        --bg-page: #f0f2f5;
+        --rail: #262626;
+        --border: #f0f0f0;
+        --text: rgba(0, 0, 0, 0.88);
+        --text-secondary: rgba(0, 0, 0, 0.45);
+        --error-bg: #fff2f0;
+        --error-border: #ffccc7;
+        --error-text: #cf1322;
+        --primary-blue: #1677ff;
+        --avatar-green: #87d068;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        color: var(--text);
+        background: var(--bg-page);
+      }
+
+      .crm {
+        display: flex;
+        height: 100%;
+        min-height: 0;
+      }
+
+      /* Narrow rail */
+      .crm-rail {
+        width: 52px;
+        flex-shrink: 0;
+        background: var(--rail);
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .crm-rail__nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 4px 0;
+      }
+
+      .crm-rail__btn {
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.65);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .crm-rail__btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .crm-rail__btn.is-active {
+        color: #fff;
+        background: #1677ff;
+      }
+
+      .crm-rail__btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Main column */
+      .crm-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .crm-header {
+        height: 56px;
+        padding: 0 20px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .crm-header__icon-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: var(--text);
+      }
+
+      .crm-header__icon-btn[aria-label="Notifications"] {
+        display: flex;
+      }
+
+      .crm-header__icon-btn[aria-label="Notifications"]:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+
+      .crm-header__tz {
+        color: var(--text-secondary);
+        white-space: nowrap;
+        font-size: 14px;
+      }
+
+      .crm-header__search-wrap {
+        margin-left: auto;
+        max-width: 280px;
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .crm-header__search {
+        width: 100%;
+        height: 32px;
+        padding: 4px 11px 4px 36px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .crm-header__search:focus {
+        border-color: #4096ff;
+        box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.1);
+      }
+
+      .crm-header__search-box {
+        position: relative;
+      }
+
+      .crm-header__search-box .icon-search {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #bfbfbf;
+        pointer-events: none;
+      }
+
+      .crm-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .crm-badge-wrap {
+        position: relative;
+      }
+
+      .crm-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 10px;
+        line-height: 16px;
+        text-align: center;
+        background: #ff4d4f;
+        color: #fff;
+        border-radius: 8px;
+      }
+
+      .crm-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--avatar-green);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Content */
+      .crm-content {
+        padding: 16px;
+        overflow: hidden;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+
+      .crm-screen .card {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        height: var(--crm-card-body-h);
+        max-height: var(--crm-card-body-h);
+        min-height: 0;
+        margin-bottom: 0;
+      }
+
+      .alert-error {
+        padding: 8px 16px;
+        background: var(--error-bg);
+        border: 1px solid var(--error-border);
+        border-radius: 8px 8px 0 0;
+        border-bottom: none;
+        color: var(--error-text);
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .alert-error svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .card__body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        width: 100%;
+        box-sizing: border-box;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .profile-row {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .avatar-lg {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #d9d9d9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .avatar-lg svg {
+        width: 36px;
+        height: 36px;
+        color: rgba(0, 0, 0, 0.45);
+      }
+
+      .profile-info h1 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .profile-info .sub {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .tags {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 0 7px;
+        font-size: 12px;
+        line-height: 20px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+      }
+
+      .tag--red {
+        background: #fff1f0;
+        border-color: #ffa39e;
+        color: #cf1322;
+      }
+
+      .tag--green {
+        background: #f6ffed;
+        border-color: #b7eb8f;
+        color: #389e0d;
+      }
+
+      .tag--blue {
+        background: #e6f4ff;
+        border-color: #91caff;
+        color: #0958d9;
+      }
+
+      .tag--magenta {
+        background: #fff0f6;
+        border-color: #ffadd2;
+        color: #c41d7f;
+      }
+
+      .tag--orange {
+        background: #fff7e6;
+        border-color: #ffd591;
+        color: #d46b08;
+      }
+
+      .tag--pill {
+        border-radius: 12px;
+        background: #fafafa;
+        border-color: #d9d9d9;
+        color: var(--text);
+      }
+
+      .tag--success-pill {
+        border-radius: 12px;
+        background: #f6ffed;
+        border-color: #b7eb8f;
+        color: #389e0d;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      @media (max-width: 900px) {
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .col h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .info-item {
+        margin-bottom: 10px;
+      }
+
+      .info-item label {
+        display: block;
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 2px;
+      }
+
+      .info-item .val {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .info-item a {
+        color: var(--primary-blue);
+        text-decoration: none;
+      }
+
+      .info-item a:hover {
+        text-decoration: underline;
+      }
+
+      .icon-lock {
+        color: #bfbfbf;
+        width: 12px;
+        height: 12px;
+      }
+
+      /* Tabs card */
+      .tabs-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        min-height: 46px;
+      }
+
+      .tabs-list {
+        display: flex;
+        gap: 4px;
+      }
+
+      .tab-btn {
+        padding: 12px 0;
+        margin-right: 32px;
+        border: none;
+        background: none;
+        font-size: 14px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        position: relative;
+      }
+
+      .tab-btn.is-active {
+        color: var(--primary-blue);
+        font-weight: 500;
+      }
+
+      .tab-btn.is-active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--primary-blue);
+      }
+
+      .tabs-extra {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .tabs-extra strong {
+        color: var(--text);
+      }
+
+      .tabs-extra .gift {
+        color: #fa8c16;
+      }
+
+      .tabs-extra .wallet-ic {
+        color: #1677ff;
+      }
+
+      .tab-panel {
+        display: none;
+        padding: 16px 20px 20px;
+      }
+
+      .tab-panel.is-visible {
+        display: block;
+      }
+
+      .sub-tabs {
+        display: flex;
+        gap: 24px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .sub-tab {
+        background: none;
+        border: none;
+        padding: 0 0 8px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+
+      .sub-tab.is-active {
+        color: var(--primary-blue);
+        border-bottom-color: var(--primary-blue);
+      }
+
+      .empty-msg {
+        color: var(--text-secondary);
+        padding: 24px;
+      }
+
+      .user-list-h {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        overflow-x: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .user-metric-table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .user-metric-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px 12px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.65);
+        background: #fafafa;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .user-metric-table tbody td {
+        padding: 10px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+      }
+
+      .user-table-row {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .user-table-row:hover td {
+        background: #e6f4ff;
+      }
+
+      .user-table-partner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .user-table-partner__avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #d9d9d9;
+        color: #595959;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .user-table-partner__avatar svg {
+        display: block;
+      }
+
+      .user-table-partner__name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+
+      .user-metric-cell {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .user-metric-cell__title {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        line-height: 1.35;
+        color: rgba(0, 0, 0, 0.65);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .user-metric-cell .crm-metric-badge {
+        flex-shrink: 0;
+      }
+
+      .users-subpanel {
+        display: none;
+      }
+
+      .users-subpanel.is-visible {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .partner-card__bar {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+        margin: 8px 0 28px;
+        flex-shrink: 0;
+      }
+
+      .partner-report-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .partner-back {
+        border: none;
+        background: none;
+        color: #1677ff;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 0;
+      }
+
+      .partner-back:hover {
+        text-decoration: underline;
+      }
+
+      .partner-card__title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        color: rgba(0, 0, 0, 0.88);
+      }
+
+      .partner-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .partner-title-block {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .partner-title-block .partner-card__title {
+        min-width: 0;
+      }
+
+      .partner-title-row .partner-title-block {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .user-list-toolbar .user-list-toolbar__title {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .partner-crm-detail-link {
+        display: inline-flex;
+        align-items: center;
+        color: #1677ff;
+        flex-shrink: 0;
+      }
+
+      .partner-crm-detail-link:hover {
+        color: #4096ff;
+      }
+
+      .partner-crm-detail-link svg {
+        display: block;
+      }
+
+      .partner-period-range {
+        font-size: 13px;
+        line-height: 1.35;
+        color: rgba(0, 0, 0, 0.45);
+        white-space: nowrap;
+      }
+
+      .partner-period-chips {
+        flex-shrink: 0;
+        margin-left: auto;
+        display: inline-flex;
+        padding: 2px;
+        background: rgba(0, 0, 0, 0.04);
+        border-radius: 6px;
+        gap: 2px;
+      }
+
+      .partner-period-chip {
+        height: 28px;
+        padding: 0 12px;
+        font-size: 14px;
+        line-height: 26px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+        color: rgba(0, 0, 0, 0.65);
+      }
+
+      .partner-period-chip.is-active {
+        background: #fff;
+        color: rgba(0, 0, 0, 0.88);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .partner-period-chip:hover:not(.is-active) {
+        color: rgba(0, 0, 0, 0.88);
+      }
+
+      .crm-performance-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 4px;
+        align-content: start;
+        flex-shrink: 0;
+      }
+
+      .crm-metric-card {
+        height: 124px;
+        box-sizing: border-box;
+        background: #fff;
+        border: 1px solid #f0f0f0;
+        border-radius: 8px;
+        padding: 16px;
+        min-width: 0;
+        overflow-y: auto;
+      }
+
+      .crm-metric-card__label {
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.45);
+        margin-bottom: 16px;
+        line-height: 1.4;
+      }
+
+      .crm-metric-card__main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: rgba(0, 0, 0, 0.88);
+        line-height: 1.45;
+      }
+
+      .crm-metric-card__sub {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 400;
+        color: rgba(0, 0, 0, 0.65);
+        line-height: 1.45;
+      }
+
+      .crm-metric-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+
+      .crm-metric-badge--up {
+        background: #f6ffed;
+        color: #389e0d;
+        border: 1px solid #b7eb8f;
+      }
+
+      .crm-metric-badge--down {
+        background: #fff2f0;
+        color: #cf1322;
+        border: 1px solid #ffccc7;
+      }
+
+      @media (max-width: 640px) {
+        .crm-performance-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .crm-internal-trends {
+        --it-border: #e8ecf1;
+        --it-surface: #ffffff;
+        --it-text: #3d4a5c;
+        --it-text-strong: #0f172a;
+        --it-badge-bg: #e6f4ea;
+        --it-badge-text: #166534;
+        --it-badge-border: rgba(22, 101, 52, 0.12);
+
+        margin-top: 28px;
+        flex-shrink: 0;
+      }
+
+      .crm-internal-trends__summary {
+        background: var(--it-surface);
+        border: 1px solid var(--it-border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .crm-internal-trends__summary .crm-key-insight__heading {
+        margin: 0 0 14px;
+      }
+
+      .crm-internal-trends__summary-main {
+        flex: 0 0 calc(50% - 8px);
+        min-width: 0;
+        border-right: 1px solid var(--it-border);
+        padding-right: 20px;
+        align-self: flex-start;
+      }
+
+      .crm-internal-trends__lede {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .crm-internal-trends__lede > p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.65;
+        letter-spacing: 0.01em;
+        color: var(--it-text);
+      }
+
+      .crm-internal-trends__summary-text {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.68;
+        letter-spacing: 0.01em;
+        color: rgba(0, 0, 0, 0.65);
+      }
+
+      .crm-internal-trends__split {
+        flex: 0 0 calc(50% - 8px);
+        min-width: 0;
+        display: flex;
+        flex-direction: row;
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .crm-internal-trends__card {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 10px 12px 12px;
+        min-width: 0;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .crm-internal-trends__card-title {
+        margin: 0 0 6px;
+        font-size: 12px;
+        line-height: 1.35;
+        color: rgba(0, 0, 0, 0.45);
+        letter-spacing: -0.01em;
+      }
+
+      .crm-internal-trends__compare-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 3px 0;
+      }
+
+      .crm-internal-trends__compare-label {
+        font-size: 15px;
+        line-height: 1.35;
+        font-weight: 600;
+        color: var(--it-text-strong);
+      }
+
+      .crm-internal-trends__top-badge {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: 0.02em;
+        color: var(--it-badge-text);
+        background: var(--it-badge-bg);
+        border: 1px solid var(--it-badge-border);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        .crm-internal-trends {
+          margin-top: 24px;
+        }
+
+        .crm-internal-trends__split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .crm-key-insight {
+        --ki-surface: #fafbfc;
+        --ki-surface-2: #ffffff;
+        --ki-border: #e8ecf1;
+        --ki-border-soft: rgba(15, 23, 42, 0.06);
+        --ki-text: #3d4a5c;
+        --ki-text-strong: #0f172a;
+        --ki-text-label: #64748b;
+        --ki-constraint-bar: #d97706;
+        --ki-constraint-bg: rgba(217, 119, 6, 0.06);
+        --ki-focus-bar: #059669;
+        --ki-focus-bg: rgba(5, 150, 105, 0.06);
+
+        margin-top: 32px;
+        padding-bottom: 6px;
+        flex-shrink: 0;
+      }
+
+      .crm-key-insight__heading {
+        margin: 0 0 18px;
+        padding: 0;
+        border: none;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+        color: var(--ki-text-strong);
+      }
+
+      .crm-key-insight__shell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(165deg, var(--ki-surface) 0%, #f4f6f9 48%, #f0f3f7 100%);
+        border: 1px solid var(--ki-border);
+        border-radius: 12px;
+        padding: 22px 24px 20px;
+        box-shadow:
+          0 1px 2px var(--ki-border-soft),
+          0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      }
+
+      .crm-key-insight__body {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .crm-key-insight__narrative {
+        flex: 0 0 calc(50% - 8px);
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+        padding: 0 24px 0 0;
+        border: none;
+        border-right: 1px solid var(--ki-border);
+      }
+
+      .crm-key-insight__text {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.68;
+        letter-spacing: 0.01em;
+        color: var(--ki-text);
+      }
+
+      .crm-key-insight__text:last-child {
+        margin-bottom: 0;
+      }
+
+      .crm-key-insight__text strong {
+        font-weight: inherit;
+        color: inherit;
+      }
+
+      .crm-key-insight__nested {
+        flex: 0 0 calc(50% - 8px);
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+      }
+
+      .crm-key-insight__nested-block {
+        margin: 0;
+        padding: 14px 16px 16px 14px;
+        background: var(--ki-surface-2);
+        border: 1px solid var(--ki-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 0 var(--ki-border-soft);
+      }
+
+      .crm-key-insight__nested-block--constraint {
+        border-left: 4px solid #cf1322;
+        background: #ffffff;
+      }
+
+      .crm-key-insight__nested-block--focus {
+        border-left: 4px solid #389e0d;
+        background: #ffffff;
+      }
+
+      .crm-key-insight__label {
+        display: block;
+        margin: 0 0 8px;
+        padding: 0;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ki-text-label);
+      }
+
+      .crm-key-insight__nested-block--constraint .crm-key-insight__label {
+        color: #cf1322;
+      }
+
+      .crm-key-insight__nested-block--focus .crm-key-insight__label {
+        color: #166534;
+      }
+
+      .crm-key-insight__nested-body {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--ki-text);
+      }
+
+      .crm-key-insight__nested-body strong {
+        font-weight: 600;
+        color: var(--ki-text-strong);
+      }
+
+      @media (max-width: 640px) {
+        .crm-key-insight__shell {
+          padding: 18px 16px 16px;
+        }
+
+        .crm-key-insight__heading {
+          font-size: 16px;
+        }
+
+        .crm-key-insight__text {
+          font-size: 14px;
+        }
+
+        .crm-key-insight__body {
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .crm-key-insight__narrative {
+          max-width: none;
+          padding: 0 0 20px;
+          border-right: none;
+          border-bottom: 1px solid var(--ki-border);
+        }
+      }
+
+      .crm-driver-ext {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      .crm-driver-ext__block {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .crm-driver-ext__panel {
+        border-radius: 10px;
+        border: 1px solid transparent;
+        padding: 20px 24px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        box-shadow:
+          0 1px 2px var(--ki-border-soft),
+          0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      }
+
+      .crm-driver-ext__panel--growth {
+        background: #ecfdf5;
+        border-color: transparent;
+      }
+
+      .crm-driver-ext__panel--decline {
+        background: #fef2f2;
+        border-color: transparent;
+        gap: 0;
+      }
+
+      .crm-driver-ext__metrics {
+        list-style: none;
+        margin: 0 0 14px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .crm-driver-ext__metric-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .crm-driver-ext__metric-name {
+        font-size: 14px;
+        line-height: 1.35;
+        color: var(--ki-text);
+      }
+
+      .crm-driver-ext__ai {
+        margin-top: auto;
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 12px 14px;
+        border: none;
+      }
+
+      .crm-driver-ext__ai--growth {
+        border-color: transparent;
+      }
+
+      .crm-driver-ext__ai--decline {
+        margin-top: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border-color: transparent;
+      }
+
+      .crm-driver-ext__panel--decline .crm-driver-ext__metrics {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .crm-driver-ext__ai-label {
+        display: block;
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ki-text-label);
+      }
+
+      .crm-driver-ext__ai-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--ki-text);
+      }
+
+      .crm-next-steps {
+        margin: 32px 0;
+        padding: 20px 24px;
+        border-radius: 12px;
+        border: none;
+        background: #eef4ff;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        box-shadow:
+          0 1px 2px var(--ki-border-soft),
+          0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      }
+
+      .crm-next-steps__col {
+        flex: 1 1 260px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .crm-next-steps__col--list {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+
+      .crm-next-steps__heading {
+        margin: 0 0 6px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ki-text-label);
+      }
+
+      .crm-next-steps__col:first-child .crm-next-steps__heading {
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+        text-transform: none;
+        color: var(--ki-text-strong);
+      }
+
+      .crm-next-steps__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #1f2937;
+      }
+
+      .crm-next-steps__primary-btn {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        background: #1677ff;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .crm-next-steps__primary-btn:hover {
+        background: #165dff;
+      }
+
+      .crm-next-steps__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .crm-next-steps__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #374151;
+      }
+
+      .crm-next-steps__bullet {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: #1677ff;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      @media (max-width: 900px) {
+        .crm-driver-ext {
+          flex-direction: column;
+        }
+      }
+
+      .crm-screen {
+        display: none;
+      }
+
+      .crm-screen.is-active {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+
+      svg {
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="crm">
+      <aside class="crm-rail" aria-label="Main menu">
+        <nav class="crm-rail__nav">
+          <button class="crm-rail__btn is-active" type="button" title="Users" aria-label="Users" data-screen="users">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </button>
+          <button class="crm-rail__btn" type="button" title="Home" aria-label="Home" data-screen="home">
+            <svg viewBox="64 64 896 896" fill="currentColor" aria-hidden="true"><path d="M880 184H712v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H384v-64c0-4.4-3.6-8-8-8h-56c-4.4 0-8 3.6-8 8v64H144c-17.7 0-32 14.3-32 32v664c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V216c0-17.7-14.3-32-32-32zM694.5 432.7L481.9 725.4a16.1 16.1 0 01-26 0l-126.4-174c-3.8-5.3 0-12.7 6.5-12.7h55.2c5.1 0 10 2.5 13 6.6l64.7 89 150.9-207.8c3-4.1 7.8-6.6 13-6.6H688c6.5.1 10.3 7.5 6.5 12.8z"/></svg>
+          </button>
+        </nav>
+      </aside>
+
+      <div class="crm-main">
+        <header class="crm-header">
+          <button class="crm-header__icon-btn" type="button" aria-label="Menu" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+          </button>
+          <span class="crm-header__tz">Europe/Moscow (+3:00)</span>
+          <div class="crm-header__search-wrap">
+            <div class="crm-header__search-box">
+              <svg class="icon-search" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <input class="crm-header__search" type="search" placeholder="Search" aria-label="Search" />
+            </div>
+          </div>
+          <div class="crm-header__actions">
+            <button class="crm-header__icon-btn" type="button" aria-label="Phone">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </button>
+            <div class="crm-badge-wrap">
+              <button class="crm-header__icon-btn" type="button" aria-label="Notifications">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+              </button>
+              <span class="crm-badge" style="opacity: 0.5">0</span>
+            </div>
+            <button class="crm-header__icon-btn" type="button" aria-label="Documents">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            </button>
+            <div class="crm-avatar" role="img" aria-label="AA">AA</div>
+          </div>
+        </header>
+
+        <main class="crm-content">
+          <div id="crm-screen-users" class="crm-screen is-active" aria-hidden="false">
+            <div id="users-list-panel" class="users-subpanel is-visible">
+          <section class="card">
+            <div class="card__body">
+                  <div class="partner-title-row user-list-toolbar" style="margin-bottom: 16px">
+                    <h2 class="partner-card__title user-list-toolbar__title">Partner list for monitoring</h2>
+                    <span
+                      class="partner-period-range"
+                      id="user-list-period-range"
+                      aria-live="polite"
+                    ></span>
+                    <div class="partner-period-chips" role="group" aria-label="Table metrics period">
+                      <button type="button" class="partner-period-chip user-list-period-chip is-active" data-period="week">
+                        Week
+                      </button>
+                      <button type="button" class="partner-period-chip user-list-period-chip" data-period="month">
+                        Month
+                      </button>
+                </div>
+                  </div>
+                  <div class="user-list-h" id="user-list-rows" aria-label="Partner list"></div>
+                  </div>
+              </section>
+                </div>
+            <div id="users-partner-panel" class="users-subpanel">
+              <section class="card">
+                <div class="card__body">
+                  <div class="partner-card__bar">
+                    <button type="button" class="partner-back" id="partner-back-btn">← Back to list</button>
+                    <div class="partner-title-row">
+                      <div class="partner-title-block">
+                        <h3 class="partner-card__title" id="partner-info-heading">Performance Report</h3>
+                        <a
+                          id="partner-crm-detail-link"
+                          class="partner-crm-detail-link"
+                          href="#"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          hidden
+                          title="Open full partner profile in CRM"
+                          aria-label="Open full partner profile in CRM"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            viewBox="0 0 16 16"
+                            aria-hidden="true"
+                            focusable="false"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"
+                            />
+                            <path
+                              fill-rule="evenodd"
+                              d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h2.793L8.146 5.354a.5.5 0 1 0 .708.708L14 1.707V4.5a.5.5 0 0 0 1 0v-4z"
+                            />
+                          </svg>
+                        </a>
+              </div>
+                      <span class="partner-period-range" id="partner-period-range" aria-live="polite"></span>
+                      <div class="partner-period-chips" role="group" aria-label="Report period">
+                        <button type="button" class="partner-period-chip is-active" data-period="week">Week</button>
+                        <button type="button" class="partner-period-chip" data-period="month">Month</button>
+                  </div>
+                  </div>
+                  </div>
+                  <div class="partner-report-body">
+                    <div class="crm-performance-grid" id="partner-performance-grid" aria-live="polite"></div>
+                    <section
+                      class="crm-internal-trends"
+                      aria-labelledby="partner-internal-trends-heading"
+                    >
+                      <div class="crm-internal-trends__summary">
+                        <div id="partner-internal-summary" class="crm-internal-trends__summary-main">
+                          <h2 id="partner-internal-trends-heading" class="crm-key-insight__heading">
+                            Comparison with Internal Trends (TOP-10%)
+                          </h2>
+                          <p class="crm-internal-trends__summary-text">
+                            <!-- Filled dynamically -->
+                          </p>
+                  </div>
+                        <div
+                          class="crm-internal-trends__split"
+                          id="partner-internal-split"
+                          aria-live="polite"
+                        >
+                          <!-- Filled dynamically -->
+                  </div>
+                </div>
+                    </section>
+                    <section
+                      class="crm-key-insight"
+                      id="partner-key-insight"
+                      aria-labelledby="partner-key-insight-heading"
+                      aria-live="polite"
+                    ></section>
+              </div>
+            </div>
+          </section>
+              </div>
+            </div>
+
+          <div id="crm-screen-home" class="crm-screen" aria-hidden="true" hidden>
+            <section class="card"></section>
+                  </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      function partnerCrmDetailUrl(name) {
+        return "/crm/partners/detail?name=" + encodeURIComponent(name);
+      }
+
+      function setPartnerCrmDetailLink(partnerName) {
+        var link = document.getElementById("partner-crm-detail-link");
+        if (!link) return;
+        if (partnerName) {
+          link.href = partnerCrmDetailUrl(partnerName);
+          link.removeAttribute("hidden");
+        } else {
+          link.href = "#";
+          link.setAttribute("hidden", "");
+        }
+      }
+
+      function resetPartnerInfoHeading() {
+        var heading = document.getElementById("partner-info-heading");
+        if (heading) heading.textContent = "Performance Report";
+        partnerReportPartnerName = "";
+        setPartnerCrmDetailLink(null);
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randFloat(min, max, d) {
+        var v = Math.random() * (max - min) + min;
+        return Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+      }
+
+      function randIntCapped(lo, hi, cap) {
+        var hi2 = Math.min(hi, cap);
+        if (hi2 < lo) {
+          return Math.max(1, hi2);
+        }
+        return randInt(lo, hi2);
+      }
+
+      function formatUsd(n) {
+        return "$" + n.toLocaleString("en-US");
+      }
+
+      function pickStr(arr) {
+        return arr[randInt(0, arr.length - 1)];
+      }
+
+      var partnerReportPeriod = "week";
+      var partnerReportPartnerName = "";
+      var partnerMetricsSnapshot = { week: null, month: null };
+      var userListReportPeriod = "week";
+      var userListPartnerNames = [];
+      var partnerListSnapshots = {};
+
+      function cmpLabel(period) {
+        return period === "month" ? "MoM" : "WoW";
+      }
+
+      function startOfMondayWeek(d) {
+        var x = new Date(d);
+        x.setHours(0, 0, 0, 0);
+        var diffFromMonday = (x.getDay() + 6) % 7;
+        x.setDate(x.getDate() - diffFromMonday);
+        return x;
+      }
+
+      function formatReportPeriodRangeStr(period) {
+        var ref = new Date();
+        var opts = { month: "short", day: "numeric", year: "numeric" };
+        if (period === "month") {
+          var end = new Date(ref.getFullYear(), ref.getMonth(), 0);
+          var start = new Date(end.getFullYear(), end.getMonth(), 1);
+          return (
+            start.toLocaleDateString("en-US", opts) + " – " + end.toLocaleDateString("en-US", opts)
+          );
+        }
+        var monThis = startOfMondayWeek(ref);
+        var monLast = new Date(monThis);
+        monLast.setDate(monThis.getDate() - 7);
+        var sunLast = new Date(monLast);
+        sunLast.setDate(monLast.getDate() + 6);
+        return (
+          monLast.toLocaleDateString("en-US", opts) + " – " + sunLast.toLocaleDateString("en-US", opts)
+        );
+      }
+
+      function updatePartnerPeriodRangeLabel(period) {
+        var el = document.getElementById("partner-period-range");
+        if (el) el.textContent = formatReportPeriodRangeStr(period);
+      }
+
+      function updateUserListPeriodRangeLabel(period) {
+        var el = document.getElementById("user-list-period-range");
+        if (el) el.textContent = formatReportPeriodRangeStr(period);
+      }
+
+      function pickCommissionSubNote(period) {
+        var week = [
+          "Net partner payouts after reversals for the last full calendar week.",
+          "Accrued and settled; change vs the prior full week.",
+          "Closed-period total before pending adjustments roll in.",
+        ];
+        var month = [
+          "Net partner payouts after reversals for the last full calendar month.",
+          "Accrued and settled; change vs the prior full month.",
+          "Closed-period total before pending adjustments roll in.",
+        ];
+        return pickStr(period === "month" ? month : week);
+      }
+
+      function pickLargestDeltaSubNote() {
+        return pickStr([
+          "Single KPI with the strongest absolute swing vs the prior period.",
+          "Highlighted where the benchmark moved most vs the prior window.",
+          "The metric that deviated furthest from the prior window.",
+          "Largest absolute gap among all tracked performance indicators.",
+        ]);
+      }
+
+      function createRandomPartnerSnapshot(period) {
+        var cmp = cmpLabel(period);
+        var maxMag = Math.max(2, Math.round(9 * (period === "month" ? 1.3 : 1)));
+        var mag = randInt(2, maxMag);
+        var commissionPct = Math.random() < 0.5 ? mag : -mag;
+        var largestP = buildLargestDeltaParts(period);
+        var cap = Math.max(largestP.cap, 1);
+        return {
+          growth: buildGrowthBlock(period, cap),
+          decline: buildDeclineBlock(period, cap),
+          largestHtml: buildLargestDeltaHtmlFromParts(largestP),
+          largestMetricName: largestP.metricName,
+          largestBadgeText: largestP.badgeText,
+          largestPositive: largestP.positive,
+          commission:
+            period === "month" ? randInt(45000, 140000) : randInt(28000, 78000),
+          commissionPct: commissionPct,
+          cmp: cmp,
+          commissionSub: pickCommissionSubNote(period),
+          largestSub: pickLargestDeltaSubNote(),
+        };
+      }
+
+      function ensurePartnerMetricsSnapshot(period) {
+        if (!partnerMetricsSnapshot[period]) {
+          partnerMetricsSnapshot[period] = createRandomPartnerSnapshot(period);
+        }
+        return partnerMetricsSnapshot[period];
+      }
+
+      function growthSubNoteFor(kind) {
+        var byKind = {
+          conversion: [
+            "Registrations strengthened and a larger share of users reached their first deposit.",
+            "Less drop-off at verification; faster progression to start trading.",
+            "Post-activation reminder triggers performed better.",
+          ],
+          vpt_all: [
+            "Higher average ticket and trade frequency in core pairs.",
+            "New retention tools for active traders went live.",
+            "Mix shifted toward more liquid sessions.",
+          ],
+          registrations: [
+            "Supported by acquisition campaigns and improved partner landings.",
+            "Higher click-to-registration conversion.",
+            "Lower abandonment on e-mail / phone steps.",
+          ],
+          traders: [
+            "New client inflow outweighed churn in the long tail of the base.",
+            "Previously dormant accounts reactivated after the mailing.",
+            "Growth driven by geos with stronger registration economics.",
+          ],
+          start_trading: [
+            "Shorter path from deposit to first trade via UX and nudges.",
+            "More users finished onboarding and opened a first position.",
+            "First-trade bonuses kicked in.",
+          ],
+          volume: [
+            "Higher turnover on volatile days; more large-ticket trades.",
+            "Average position size grew among the active cohort.",
+            "Stronger interest in the week’s volatile instruments.",
+          ],
+          active_share: [
+            "Fewer “stuck” users after deposit; more repeat market entries.",
+            "Sleeping share fell after a series of triggered messages.",
+            "Activity redistributed toward engaged segments.",
+          ],
+        };
+        var list = byKind[kind] || byKind.conversion;
+        return pickStr(list);
+      }
+
+      function buildGrowthBlock(period, cap) {
+        var cmp = cmpLabel(period);
+        var m = period === "month" ? 1.25 : 1;
+        var kinds = [
+          "conversion",
+          "conversion_act_first",
+          "vpt_all",
+          "registrations",
+          "traders",
+          "start_trading",
+          "volume",
+          "active_share",
+        ];
+        var kind = kinds[randInt(0, kinds.length - 1)];
+        if (kind === "conversion") {
+          var pp = randIntCapped(5, Math.round(14 * m), cap);
+          var fromPct = randInt(38, 52);
+          var toPct = Math.min(95, fromPct + pp);
+          return {
+            main: "Conversion (Reg → Act): " + fromPct + "% → " + toPct + "%",
+            metricShort: "Conversion (Reg → Act)",
+            badge: "+" + (toPct - fromPct) + " p.p. " + cmp,
+            sub: growthSubNoteFor("conversion"),
+          };
+        }
+        if (kind === "conversion_act_first") {
+          var ppA = randIntCapped(5, Math.round(14 * m), cap);
+          var fromPctA = randInt(42, 62);
+          var toPctA = Math.min(95, fromPctA + ppA);
+          return {
+            main: "Conversion (Act → 1st Trade): " + fromPctA + "% → " + toPctA + "%",
+            metricShort: "Conversion (Act → 1st Trade)",
+            badge: "+" + (toPctA - fromPctA) + " p.p. " + cmp,
+            sub: growthSubNoteFor("start_trading"),
+          };
+        }
+        if (kind === "vpt_all") {
+          var fromV = randFloat(1.08, 1.38, 2);
+          var toV = randFloat(fromV + 0.04 * m, fromV + 0.22 * m, 2);
+          return {
+            main: "VpT (all traders) rose from " + fromV + " to " + toV,
+            metricShort: "VpT (all traders)",
+            badge: "+" + randIntCapped(5, Math.round(14 * m), cap) + " p.p. " + cmp,
+            sub: growthSubNoteFor("vpt_all"),
+          };
+        }
+        if (kind === "registrations") {
+          return {
+            main: "Registrations",
+            metricShort: "Registrations",
+            badge: "+" + randIntCapped(4, Math.round(18 * m), cap) + "% " + cmp,
+            sub: growthSubNoteFor("registrations"),
+          };
+        }
+        if (kind === "traders") {
+          return {
+            main: "Number of traders",
+            metricShort: "Number of traders",
+            badge: "+" + randIntCapped(3, Math.round(12 * m), cap) + "% " + cmp,
+            sub: growthSubNoteFor("traders"),
+          };
+        }
+        if (kind === "start_trading") {
+          return {
+            main: "Start trading clients in the period: +" + randInt(12, Math.round(85 * m)),
+            metricShort: "Start trading clients",
+            badge: "+" + randIntCapped(5, Math.round(22 * m), cap) + "% " + cmp,
+            sub: growthSubNoteFor("start_trading"),
+          };
+        }
+        if (kind === "volume") {
+          var fromM = randFloat(5.2, 16.5, 1);
+          var upPct = randIntCapped(4, Math.round(15 * m), cap);
+          var toM = Math.round(fromM * (1 + upPct / 100) * 10) / 10;
+          return {
+            main: "Volume rose from $" + fromM + "M to $" + toM + "M",
+            metricShort: "Volume",
+            badge: "+" + upPct + "% " + cmp,
+            sub: growthSubNoteFor("volume"),
+          };
+        }
+        var fromP = randInt(58, 78);
+        var ppShare = randIntCapped(3, Math.round(10 * m), cap);
+        var toP = Math.min(92, fromP + ppShare);
+        return {
+          main: "Share of active clients: " + fromP + "% → " + toP + "%",
+          metricShort: "Share of active clients",
+          badge: "+" + (toP - fromP) + " p.p. " + cmp,
+          sub: growthSubNoteFor("active_share"),
+        };
+      }
+
+      function declineMetricShortLabel(kind) {
+        if (kind === "vpt_old") return "VpT (old traders)";
+        if (kind === "vpt_new") return "VpT (new traders)";
+        if (kind === "volume") return "Volume";
+        if (kind === "registrations") return "Registrations";
+        if (kind === "traders") return "Number of traders";
+        if (kind === "conversion") return "Conversion (Reg → Act)";
+        if (kind === "start_trading") return "Conversion (Act → 1st Trade)";
+        if (kind === "active_share") return "Share of active clients";
+        return "Volume";
+      }
+
+      function declineSubNoteFor(kind) {
+        var vptOld = [
+          "Alongside weaker retention among long-term traders and softer activity late in the week.",
+          "Some high-value clients shifted to less frequent trading.",
+          "Correlates with a higher inactive share in the old-trader segment.",
+        ];
+        var vptNew = [
+          "Faster churn after first trades for part of newcomers; shorter “honeymoon”.",
+          "Geo mix shifted toward shorter retention cycles.",
+          "Competition for new users pulled average starting VpT down.",
+        ];
+        var vol = [
+          "Lower liquidity in key instruments; market volatility below expectations.",
+          "Large traders cut size versus the prior week.",
+          "Seasonal dip in risk-asset interest in adjacent geos.",
+        ];
+        var registrations = [
+          "Campaign fatigue and higher CPL in a few key geos.",
+          "Partner landings saw more drop-off before the registration step.",
+          "Verification backlog lengthened the path to first login.",
+        ];
+        var traders = [
+          "Churn in the long tail outweighed new funded accounts.",
+          "Fewer repeat traders after a quiet macro week.",
+          "Geo mix tilted toward segments with shorter account lifetimes.",
+        ];
+        var conversion = [
+          "More users stalled between activation and first deposit.",
+          "KYC friction and payout anxiety spiked mid-funnel.",
+          "Reminder cadence underperformed versus the prior window.",
+        ];
+        var startTrading = [
+          "Longer gap from deposit to first position for a growing share of users.",
+          "Education nudges under-delivered after the welcome bonus window.",
+          "Instrument discovery dropped after onboarding changes.",
+        ];
+        var activeShare = [
+          "A larger funded cohort went dormant without repeat sessions.",
+          "Push re-engagement underperformed versus the control cohort.",
+          "Sleeping share rose after volatility cooled in core products.",
+        ];
+        var pools = {
+          vpt_old: vptOld,
+          vpt_new: vptNew,
+          volume: vol,
+          registrations: registrations,
+          traders: traders,
+          conversion: conversion,
+          start_trading: startTrading,
+          active_share: activeShare,
+        };
+        return pickStr(pools[kind] || vol);
+      }
+
+      function buildDeclineBlock(period, cap) {
+        var cmp = cmpLabel(period);
+        var m = period === "month" ? 1.2 : 1;
+        var branch = randInt(0, 7);
+        if (branch === 0) {
+          var fromVal = randFloat(1.15, 1.55, 2);
+          var retDrop = randFloat(0.08, 0.28, 2);
+          var toVal = Math.max(0.9, Math.round((fromVal - retDrop) * 100) / 100);
+          return {
+            kind: "vpt_old",
+            line: "VpT (old traders) fell from " + fromVal + " to " + toVal,
+            pct: randIntCapped(Math.round(6 * m), Math.round(18 * m), cap),
+            cmp: cmp,
+            sub: declineSubNoteFor("vpt_old"),
+          };
+        }
+        if (branch === 1) {
+          var fromV2 = randFloat(0.95, 1.35, 2);
+          var retDrop2 = randFloat(0.07, 0.22, 2);
+          var toV2 = Math.max(0.75, Math.round((fromV2 - retDrop2) * 100) / 100);
+          return {
+            kind: "vpt_new",
+            line: "VpT (new traders) fell from " + fromV2 + " to " + toV2,
+            pct: randIntCapped(Math.round(7 * m), Math.round(19 * m), cap),
+            cmp: cmp,
+            sub: declineSubNoteFor("vpt_new"),
+          };
+        }
+        if (branch === 2) {
+          var fromM = randFloat(4.5, 18.2, 1);
+          var dropPct = randIntCapped(Math.round(7 * m), Math.round(16 * m), cap);
+          var toM = Math.max(0.5, Math.round(fromM * (1 - dropPct / 100) * 10) / 10);
+          return {
+            kind: "volume",
+            line: "Volume fell from $" + fromM + "M to $" + toM + "M",
+            pct: dropPct,
+            cmp: cmp,
+            sub: declineSubNoteFor("volume"),
+          };
+        }
+        if (branch === 3) {
+          return {
+            kind: "registrations",
+            line: "Registration volume slowed versus the prior period benchmark.",
+            pct: randIntCapped(Math.round(5 * m), Math.round(22 * m), cap),
+            cmp: cmp,
+            sub: declineSubNoteFor("registrations"),
+          };
+        }
+        if (branch === 4) {
+          return {
+            kind: "traders",
+            line: "Active trader count contracted versus the prior period.",
+            pct: randIntCapped(Math.round(4 * m), Math.round(18 * m), cap),
+            cmp: cmp,
+            sub: declineSubNoteFor("traders"),
+          };
+        }
+        if (branch === 5) {
+          var fromPct = randInt(40, 56);
+          var dropC = randIntCapped(Math.round(5 * m), Math.round(14 * m), cap);
+          var toPct = Math.max(28, fromPct - dropC);
+          return {
+            kind: "conversion",
+            line:
+              "Conversion (Reg → Act) fell from " + fromPct + "% to " + toPct + "%",
+            pct: Math.max(1, fromPct - toPct),
+            cmp: cmp,
+            sub: declineSubNoteFor("conversion"),
+          };
+        }
+        if (branch === 6) {
+          var fromST = randInt(48, 72);
+          var dropST = randIntCapped(Math.round(6 * m), Math.round(16 * m), cap);
+          var toST = Math.max(32, fromST - dropST);
+          return {
+            kind: "start_trading",
+            line:
+              "Conversion (Act → 1st Trade) fell from " + fromST + "% to " + toST + "%",
+            pct: Math.max(1, fromST - toST),
+            cmp: cmp,
+            sub: declineSubNoteFor("start_trading"),
+          };
+        }
+        var fromP = randInt(58, 82);
+        var ppDrop = randIntCapped(Math.round(4 * m), Math.round(14 * m), cap);
+        var toP = Math.max(42, fromP - ppDrop);
+        return {
+          kind: "active_share",
+          line: "Share of active clients fell from " + fromP + "% to " + toP + "%",
+          pct: Math.max(1, fromP - toP),
+          cmp: cmp,
+          sub: declineSubNoteFor("active_share"),
+        };
+      }
+
+      function buildLargestDeltaParts(period) {
+        var cmp = cmpLabel(period);
+        var m = period === "month" ? 1.2 : 1;
+        var pool = [
+          { name: "VpT (all traders)", t: "pp" },
+          { name: "VpT (new traders)", t: "pp" },
+          { name: "Volume", t: "pct" },
+          { name: "Registrations", t: "pct" },
+          { name: "Number of traders", t: "pct" },
+          { name: "Activation", t: "mix" },
+          { name: "Share of active clients", t: "pp" },
+        ];
+        var met = pool[randInt(0, pool.length - 1)];
+        var positive = Math.random() > 0.35;
+        if (met.t === "pp") {
+          var v = randInt(Math.round(4 * m), Math.round(14 * m));
+          return {
+            metricName: met.name,
+            badgeText: positive ? "+" + v + " p.p. " + cmp : "−" + v + " p.p. " + cmp,
+            positive: positive,
+            cap: v,
+          };
+        }
+        if (met.t === "pct") {
+          var v2 = randInt(Math.round(5 * m), Math.round(18 * m));
+          return {
+            metricName: met.name,
+            badgeText: positive ? "+" + v2 + "% " + cmp : "−" + v2 + "% " + cmp,
+            positive: positive,
+            cap: v2,
+          };
+        }
+        var v3 = randInt(Math.round(4 * m), Math.round(12 * m));
+        if (positive) {
+          if (Math.random() < 0.5) {
+            var ppMix = randInt(2, Math.round(6 * m));
+            return {
+              metricName: met.name,
+              badgeText: "+" + ppMix + " p.p. " + cmp,
+              positive: true,
+              cap: ppMix,
+            };
+          }
+          return {
+            metricName: met.name,
+            badgeText: "+" + v3 + "% " + cmp,
+            positive: true,
+            cap: v3,
+          };
+        }
+        return {
+          metricName: met.name,
+          badgeText: "−" + v3 + "% " + cmp,
+          positive: false,
+          cap: v3,
+        };
+      }
+
+      function buildLargestDeltaHtmlFromParts(p) {
+        var badgeClass = p.positive ? "crm-metric-badge--up" : "crm-metric-badge--down";
+        return (
+          "<span>" +
+          p.metricName +
+          '</span><span class="crm-metric-badge ' +
+          badgeClass +
+          '">' +
+          p.badgeText +
+          "</span>"
+        );
+      }
+
+      function buildLargestDeltaInner(period) {
+        return buildLargestDeltaHtmlFromParts(buildLargestDeltaParts(period));
+      }
+
+      function buildLargestDeltaBadgePlain(period) {
+        return buildLargestDeltaParts(period).badgeText;
+      }
+
+      function tableBadgeStripCompare(s) {
+        return String(s)
+          .replace(/\s+(WoW|MoM)$/, "")
+          .trim();
+      }
+
+      function buildUserListMetricCell(title, badge, up) {
+        var badgeClass = up ? "crm-metric-badge--up" : "crm-metric-badge--down";
+        return (
+          '<div class="user-metric-cell">' +
+          '<span class="crm-metric-badge ' +
+          badgeClass +
+          '">' +
+          escapeHtmlText(badge) +
+          "</span>" +
+          '<div class="user-metric-cell__title">' +
+          escapeHtmlText(title) +
+          "</div></div>"
+        );
+      }
+
+      function escapeHtmlText(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function kiStableHash(str) {
+        var h = 0;
+        var i;
+        for (i = 0; i < str.length; i++) {
+          h = (h * 31 + str.charCodeAt(i)) | 0;
+        }
+        return Math.abs(h);
+      }
+
+      function kiStableInt(seed, min, max) {
+        var x = (seed * 1103515245 + 12345) >>> 0;
+        return min + (x % (max - min + 1));
+      }
+
+      function kiParseConversionToPct(mainLine) {
+        var m = String(mainLine).match(/→\s*(\d+)%/);
+        return m ? parseInt(m[1], 10) : null;
+      }
+
+      function kiParseVpTTo(line) {
+        var m = String(line).match(/to\s+([\d.]+)\s*$/);
+        return m ? parseFloat(m[1]) : null;
+      }
+
+      function kiParseVolumeToM(line) {
+        var m = String(line).match(/to\s*\$([\d.]+)M/i);
+        return m ? parseFloat(m[1]) : null;
+      }
+
+      function kiParseFromToPercent(line) {
+        var s = String(line);
+        var m1 = s.match(/from\s+(\d+)%\s+to\s+(\d+)%/i);
+        if (m1) return { from: parseInt(m1[1], 10), to: parseInt(m1[2], 10) };
+        var m2 = s.match(/(\d+)%\s*→\s*(\d+)%/);
+        if (m2) return { from: parseInt(m2[1], 10), to: parseInt(m2[2], 10) };
+        return null;
+      }
+
+      function kiFormatPct(n) {
+        return String(Math.round(n)) + "%";
+      }
+
+      function kiFormatVpT(n) {
+        return n.toFixed(2);
+      }
+
+      function kiFormatVolM(n) {
+        return "$" + n.toFixed(1) + "M";
+      }
+
+      function kiCohortAnchorLabel(metricShort) {
+        var s = String(metricShort).toLowerCase();
+        if (s.indexOf("registration") !== -1) return "New deposits";
+        if (s.indexOf("1st trade") !== -1) return "Post-deposit first-trade conversion";
+        if (s.indexOf("conversion") !== -1) return "Activation funnel conversion";
+        if (s.indexOf("vpt") !== -1) return "VpT among onboarded traders";
+        if (s.indexOf("volume") !== -1) return "Gross trading volume";
+        if (s.indexOf("trader") !== -1) return "Active trader base";
+        if (s.indexOf("start trading") !== -1) return "Post-deposit activation";
+        if (s.indexOf("active") !== -1) return "Client activity mix";
+        return "Peer acquisition throughput";
+      }
+
+      function kiPositiveMetricLabel(metricShort) {
+        var s = String(metricShort).toLowerCase();
+        if (s.indexOf("1st trade") !== -1) return "Start-trading conversion";
+        if (s.indexOf("conversion") !== -1) return "Activation";
+        if (s.indexOf("registration") !== -1) return "Activation";
+        if (s.indexOf("start trading") !== -1) return "Start-trading conversion";
+        if (s.indexOf("trader") !== -1) return "Trader count momentum";
+        if (s.indexOf("vpt") !== -1) return "Core VpT";
+        if (s.indexOf("volume") !== -1) return "Ticket depth";
+        return "Upstream funnel quality";
+      }
+
+      function kiRetentionMetricLabel(declineKind, largestName) {
+        var ln = String(largestName).toLowerCase();
+        if (declineKind === "volume") {
+          return ln.indexOf("volume") !== -1 ? largestName : "Volume run-rate";
+        }
+        if (declineKind === "registrations") return "registration throughput";
+        if (declineKind === "traders") return "active trader count trend";
+        if (declineKind === "conversion") return "Conversion (Reg → Act)";
+        if (declineKind === "start_trading") return "Conversion (Act → 1st Trade)";
+        if (declineKind === "active_share") return "active client mix";
+        if (ln.indexOf("vpt") !== -1) return largestName;
+        if (declineKind === "vpt_old" || declineKind === "vpt_new") {
+          return declineKind === "vpt_old" ? "VpT (retained traders)" : "VpT (new traders)";
+        }
+        return largestName;
+      }
+
+      function kiIntroParagraph1(decline) {
+        if (decline.kind === "vpt_old" || decline.kind === "vpt_new") {
+          return [
+            { text: "The current performance is " },
+            { text: "limited not by client inflow", bold: true },
+            { text: ", but by " },
+            { text: "insufficient trading depth after activation", bold: true },
+            { text: "." },
+          ];
+        }
+        if (decline.kind === "volume") {
+          return [
+            { text: "The current performance is " },
+            { text: "not capped by top-of-funnel reach", bold: true },
+            { text: ", but by " },
+            { text: "softer realized volume and position depth after funding", bold: true },
+            { text: "." },
+          ];
+        }
+        if (decline.kind === "registrations" || decline.kind === "traders") {
+          return [
+            { text: "The current performance is " },
+            { text: "weighed down less by pricing alone", bold: true },
+            { text: ", and more by " },
+            { text: "softer top-of-funnel throughput into funded accounts", bold: true },
+            { text: "." },
+          ];
+        }
+        if (decline.kind === "conversion") {
+          return [
+            { text: "The current performance is " },
+            { text: "held back by mid-funnel friction", bold: true },
+            { text: ", where " },
+            { text: "users stall between activation and first deposit", bold: true },
+            { text: "." },
+          ];
+        }
+        if (decline.kind === "start_trading") {
+          return [
+            { text: "The current performance is " },
+            { text: "constrained after funding", bold: true },
+            { text: ", with " },
+            { text: "a longer path from deposit to first trade", bold: true },
+            { text: "." },
+          ];
+        }
+        if (decline.kind === "active_share") {
+          return [
+            { text: "The current performance is " },
+            { text: "pulled down by engagement mix", bold: true },
+            { text: ", as " },
+            { text: "a larger funded cohort sits dormant between sessions", bold: true },
+            { text: "." },
+          ];
+        }
+        return [
+          { text: "The current performance is " },
+          { text: "driven less by acquisition volume alone", bold: true },
+          { text: ", and more by " },
+          { text: "how consistently clients convert volume after they start", bold: true },
+          { text: "." },
+        ];
+      }
+
+      function kiSegsToHtml(segs) {
+        var out = "";
+        var i;
+        for (i = 0; i < segs.length; i++) {
+          var s = segs[i];
+          var t = escapeHtmlText(s.text);
+          out += s.bold ? "<strong>" + t + "</strong>" : t;
+        }
+        return out;
+      }
+
+      function itTopBucketFromPct(pct) {
+        var abs = Math.abs(pct);
+        if (abs >= 14) return "TOP-3%";
+        if (abs >= 10) return "TOP-5%";
+        if (abs >= 6) return "TOP-10%";
+        if (abs >= 3) return "TOP-25%";
+        return "TOP-40%";
+      }
+
+      function itDeclineKindShortLabel(kind) {
+        if (kind === "vpt_old") return "VpT (retained traders)";
+        if (kind === "vpt_new") return "VpT (new traders)";
+        if (kind === "volume") return "Volume";
+        if (kind === "registrations") return "Registrations";
+        if (kind === "traders") return "Retained traders";
+        if (kind === "conversion") return "Conversion (Reg → Act)";
+        if (kind === "start_trading") return "Conversion (Act → 1st Trade)";
+        if (kind === "active_share") return "Share of active clients";
+        return "Core metric";
+      }
+
+      function buildInternalTrendsDataFromSnap(snap) {
+        var growth = snap.growth;
+        var decline = snap.decline;
+        var commissionPct = snap.commissionPct;
+        var summary;
+        if (decline.kind === "volume") {
+          summary =
+            "Strong activation performance with shallower ticket size and turnover after funding versus internal peers.";
+        } else if (decline.kind === "conversion" || decline.kind === "start_trading") {
+          summary =
+            "Activation looks solid, but a weaker hand-off from verification to first trade drags short-term value.";
+        } else if (decline.kind === "active_share") {
+          summary =
+            "Onboarding is efficient, yet a larger dormant funded cohort keeps overall trading depth below top decile.";
+        } else {
+          summary =
+            "Healthy top-of-funnel, with more of the drop-off coming from post-activation trading intensity than from acquisition volume.";
+        }
+        var baseBucket = itTopBucketFromPct(commissionPct);
+        var s = String(growth.metricShort || "").toLowerCase();
+        var activationLabel =
+          s.indexOf("conversion") !== -1 || s.indexOf("activation") !== -1
+            ? "Activation"
+            : "Activation funnel";
+        var regional = [
+          { label: activationLabel, badge: baseBucket },
+          {
+            label: "First trade (≤48h)",
+            badge: commissionPct >= 0 ? "TOP-10%" : "TOP-25%",
+          },
+        ];
+        var global = [
+          {
+            label: activationLabel,
+            badge: commissionPct >= 8 ? "TOP-10%" : "TOP-25%",
+          },
+        ];
+        return { summary: summary, regional: regional, global: global };
+      }
+
+      function fillPartnerInternalTrendsFromSnap(snap) {
+        var summaryWrap = document.getElementById("partner-internal-summary");
+        var summaryEl = summaryWrap
+          ? summaryWrap.querySelector(".crm-internal-trends__summary-text")
+          : null;
+        var splitEl = document.getElementById("partner-internal-split");
+        if (!summaryEl || !splitEl) return;
+        var data = buildInternalTrendsDataFromSnap(snap);
+        summaryEl.textContent = data.summary;
+        var html = "";
+        html += '<div class="crm-internal-trends__card">';
+        html += '<div class="crm-internal-trends__card-title">Regional Comparison</div>';
+        for (var i = 0; i < data.regional.length; i++) {
+          var r = data.regional[i];
+          html += '<div class="crm-internal-trends__compare-row">';
+          html += '<span class="crm-internal-trends__compare-label">' + escapeHtmlText(r.label) + "</span>";
+          html += '<span class="crm-internal-trends__top-badge">' + escapeHtmlText(r.badge) + "</span>";
+          html += "</div>";
+        }
+        html += "</div>";
+        html += '<div class="crm-internal-trends__card">';
+        html += '<div class="crm-internal-trends__card-title">Global Comparison</div>';
+        for (var j = 0; j < data.global.length; j++) {
+          var g = data.global[j];
+          html += '<div class="crm-internal-trends__compare-row">';
+          html += '<span class="crm-internal-trends__compare-label">' + escapeHtmlText(g.label) + "</span>";
+          html += '<span class="crm-internal-trends__top-badge">' + escapeHtmlText(g.badge) + "</span>";
+          html += "</div>";
+        }
+        html += "</div>";
+        splitEl.innerHTML = html;
+      }
+
+      function buildDriverExtendedContextHtml(snap, cmp) {
+        var growth = snap.growth;
+        var decline = snap.decline;
+        var commissionPct = snap.commissionPct;
+
+        function driverMetricRow(label, badge, up) {
+          var bc = up
+            ? "crm-metric-badge crm-metric-badge--up"
+            : "crm-metric-badge crm-metric-badge--down";
+          return (
+            '<li class="crm-driver-ext__metric-row">' +
+            '<span class="crm-driver-ext__metric-name">' +
+            escapeHtmlText(label) +
+            '</span><span class="' +
+            bc +
+            '">' +
+            escapeHtmlText(badge) +
+            "</span></li>"
+          );
+        }
+
+        function normalizePositiveBadgeTxt(txt) {
+          var trimmed = String(txt).trim();
+          var m = trimmed.match(/^([+\-−])\s*(.+)$/);
+          if (m) return "+" + m[2];
+          if (/^\d/.test(trimmed)) return "+" + trimmed;
+          return trimmed;
+        }
+
+        var growthRows = [
+          {
+            label: growth.metricShort,
+            badge: normalizePositiveBadgeTxt(growth.badge),
+            up: true,
+          },
+          {
+            label: snap.largestMetricName,
+            badge: normalizePositiveBadgeTxt(snap.largestBadgeText),
+            up: true,
+          },
+          {
+            label: "Net commission trend",
+            badge:
+              commissionPct === 0
+                ? "0% " + cmp
+                : "+" + Math.abs(commissionPct) + "% " + cmp,
+            up: true,
+          },
+        ];
+
+        var declineLabel = itDeclineKindShortLabel(decline.kind);
+        var declineRows = [
+          {
+            label: declineLabel,
+            badge: "−" + Math.abs(decline.pct) + "% " + decline.cmp,
+            up: false,
+          },
+          {
+            label: "Share of active clients",
+            badge:
+              decline.kind === "active_share"
+                ? "−" + Math.abs(decline.pct) + "% " + decline.cmp
+                : "−6% " + cmp,
+            up: false,
+          },
+          {
+            label: "Ticket depth vs peers",
+            badge:
+              decline.kind === "volume"
+                ? "−" + Math.abs(decline.pct) + "% " + decline.cmp
+                : "−9% " + cmp,
+            up: false,
+          },
+        ];
+
+        var sGrowth = String(growth.metricShort || "").toLowerCase();
+        var growthAi;
+        if (sGrowth.indexOf("conversion") !== -1) {
+          growthAi =
+            "Improved mid-funnel conversion lifted more users from registration to first deposit and trade.";
+        } else if (sGrowth.indexOf("volume") !== -1) {
+          growthAi =
+            "Higher average ticket and more frequent sessions expanded short-term trading volumes.";
+        } else {
+          growthAi =
+            "Partner campaigns are attracting a healthier mix of clients, supporting stronger early-life value.";
+        }
+
+        var declineAi;
+        if (decline.kind === "vpt_old" || decline.kind === "vpt_new") {
+          declineAi =
+            "Lower trading intensity after the first week among key cohorts is capping value per active trader.";
+        } else if (decline.kind === "conversion" || decline.kind === "start_trading") {
+          declineAi =
+            "Friction between verification, first deposit, and first trade is slowing the ramp-up for new users.";
+        } else if (decline.kind === "active_share") {
+          declineAi =
+            "A growing slice of funded accounts sits inactive, diluting overall engagement metrics.";
+        } else {
+          declineAi =
+            "Week-to-week volatility in activity and ticket size keeps overall value below the internal benchmark.";
+        }
+
+        var html =
+          '<div class="crm-driver-ext" role="region" aria-label="Extended driver context">' +
+          '<div class="crm-driver-ext__block">' +
+          '<div class="crm-driver-ext__panel crm-driver-ext__panel--growth">' +
+          '<h3 class="crm-key-insight__heading">Growth-driving Metrics</h3>' +
+          '<ul class="crm-driver-ext__metrics" role="list">';
+
+        for (var i = 0; i < growthRows.length; i++) {
+          html += driverMetricRow(growthRows[i].label, growthRows[i].badge, growthRows[i].up);
+        }
+
+        html +=
+          '<div class="crm-driver-ext__ai crm-driver-ext__ai--growth">' +
+          '<span class="crm-driver-ext__ai-label">AI Interpretation</span>' +
+          '<p class="crm-driver-ext__ai-text">' +
+          escapeHtmlText(growthAi) +
+          "</p></div></div></div>" +
+          '<div class="crm-driver-ext__block">' +
+          '<div class="crm-driver-ext__panel crm-driver-ext__panel--decline">' +
+          '<h3 class="crm-key-insight__heading">Decline-driving Metrics</h3>' +
+          '<ul class="crm-driver-ext__metrics" role="list">';
+
+        for (var j = 0; j < declineRows.length; j++) {
+          html += driverMetricRow(declineRows[j].label, declineRows[j].badge, declineRows[j].up);
+        }
+
+        html +=
+          '<div class="crm-driver-ext__ai crm-driver-ext__ai--decline">' +
+          '<span class="crm-driver-ext__ai-label">AI Interpretation</span>' +
+          '<p class="crm-driver-ext__ai-text">' +
+          escapeHtmlText(declineAi) +
+          "</p></div></div></div></div>";
+
+        return html;
+      }
+
+      function buildNextStepsHtml(snap, partnerName) {
+        var growth = snap.growth;
+        var decline = snap.decline;
+        var name = String(partnerName || "").trim() || "this partner";
+
+        var itData = buildInternalTrendsDataFromSnap(snap);
+        var declineLabel = itDeclineKindShortLabel(decline.kind);
+
+        var steps;
+        if (decline.kind === "volume") {
+          steps = [
+            "Promote repeat trading scenarios in partner communities.",
+            "Nudge traders into higher-liquidity instruments during active sessions.",
+            "Track impact via VpT and ticket size among retained traders.",
+          ];
+        } else if (decline.kind === "conversion" || decline.kind === "start_trading") {
+          steps = [
+            "Tighten messaging from verification to first deposit and first trade.",
+            "Add guided first-trade flows for new users from " + name + ".",
+            "Monitor start-trading conversion and time to first trade week over week.",
+          ];
+        } else if (decline.kind === "active_share") {
+          steps = [
+            "Launch re-engagement campaigns for funded but inactive cohorts.",
+            "Test session-based prompts around volatility windows.",
+            "Measure lift in active-share and repeat trading frequency.",
+          ];
+        } else {
+          steps = [
+            "Segment traders by lifetime value and re-focus education on high-potential cohorts.",
+            "Review instrument mix and spreads in key regions for " + name + ".",
+            "Track impact via retained VpT and active trader count.",
+          ];
+        }
+
+        var combinedSummary =
+          itData.summary.replace(/\.\s*$/, ".") +
+          " For " +
+          name +
+          ", main growth lever is " +
+          String(growth.metricShort || growth.metricShortLabel || "the leading KPI").toLowerCase() +
+          ", while key limitation is " +
+          declineLabel.toLowerCase() +
+          " (" +
+          (decline.pct != null ? Math.abs(decline.pct) + "% " + decline.cmp : "below internal median") +
+          ").";
+
+        var html =
+          '<div class="crm-next-steps" role="region" aria-label="Summary and next steps">' +
+          '<div class="crm-next-steps__col">' +
+          '<h3 class="crm-next-steps__heading">Summary &amp; Next Steps</h3>' +
+          '<p class="crm-next-steps__text">' +
+          escapeHtmlText(combinedSummary) +
+          "</p>" +
+          '<button type="button" class="crm-next-steps__primary-btn">Create a task for a call</button>' +
+          "</div>" +
+          '<div class="crm-next-steps__col crm-next-steps__col--list">' +
+          '<h3 class="crm-next-steps__heading">Recommended Next Steps</h3>' +
+          '<ol class="crm-next-steps__list">';
+
+        for (var i = 0; i < steps.length; i++) {
+          html +=
+            '<li class="crm-next-steps__item"><span class="crm-next-steps__bullet">' +
+            String(i + 1) +
+            "</span><span>" +
+            escapeHtmlText(steps[i]) +
+            "</span></li>";
+        }
+
+        html += "</ol></div></div>";
+        return html;
+      }
+
+      function buildPartnerKeyInsightInnerHtml(snap, partnerName, period) {
+        var growthMain = snap.growth.main;
+        var metricShort = snap.growth.metricShort;
+        var decline = snap.decline;
+        var largestName = snap.largestMetricName;
+        var largestBadge = snap.largestBadgeText;
+        var commissionPct = snap.commissionPct;
+        var seed = kiStableHash(
+          growthMain + "|" + decline.line + "|" + largestBadge + "|" + String(partnerName),
+        );
+        var name = String(partnerName).trim() || "This partner";
+        var anchor = kiCohortAnchorLabel(metricShort);
+        var posLabel = kiPositiveMetricLabel(metricShort);
+        var retLabel = kiRetentionMetricLabel(decline.kind, largestName);
+
+        var convTo = kiParseConversionToPct(growthMain);
+        var actPartner = convTo != null ? convTo : kiStableInt(seed, 52, 62);
+        var actMed = actPartner - kiStableInt(seed + 1, 4, 9);
+        if (actMed >= actPartner) actMed = actPartner - 3;
+        if (actMed < 38) actMed = 38;
+
+        var volEnd = kiParseVolumeToM(decline.line);
+        var vptEnd = kiParseVpTTo(decline.line);
+        var funnelPct = kiParseFromToPercent(decline.line);
+        var negPartnerStr;
+        var negMedStr;
+        if (decline.kind === "volume") {
+          var vPartner = volEnd != null ? volEnd : kiStableInt(seed + 2, 52, 118) / 10;
+          var vMed = vPartner + kiStableInt(seed + 3, 6, 24) / 10;
+          if (vMed <= vPartner) vMed = vPartner + 1.2;
+          negPartnerStr = kiFormatVolM(vPartner);
+          negMedStr = kiFormatVolM(vMed);
+        } else if (
+          decline.kind === "conversion" ||
+          decline.kind === "start_trading" ||
+          decline.kind === "active_share"
+        ) {
+          var toP = funnelPct != null ? funnelPct.to : kiStableInt(seed + 2, 35, 58);
+          var medP = toP + kiStableInt(seed + 3, 5, 14);
+          var medC = medP > 94 ? 94 : medP;
+          var medF = medC <= toP ? toP + 4 : medC;
+          negPartnerStr = kiFormatPct(toP);
+          negMedStr = kiFormatPct(medF);
+        } else if (decline.kind === "registrations" || decline.kind === "traders") {
+          var low = kiStableInt(seed + 2, 22, 40);
+          var high = low + kiStableInt(seed + 3, 6, 16);
+          var high2 = high <= low ? low + 5 : high;
+          negPartnerStr = kiFormatPct(low);
+          negMedStr = kiFormatPct(high2);
+        } else {
+          var vptPartner = vptEnd != null ? vptEnd : kiStableInt(seed + 2, 110, 132) / 100;
+          var vptMed = vptPartner + kiStableInt(seed + 3, 8, 18) / 100;
+          if (vptMed <= vptPartner) vptMed = vptPartner + 0.09;
+          negPartnerStr = kiFormatVpT(vptPartner);
+          negMedStr = kiFormatVpT(vptMed);
+        }
+
+        var commissionAbs = Math.abs(commissionPct);
+        var capLo = Math.max(4, commissionAbs + kiStableInt(seed + 4, 2, 5));
+        var capHi = capLo + kiStableInt(seed + 5, 3, 6);
+
+        var k = decline.kind;
+        var primaryClause;
+        var recommend;
+        if (k === "volume") {
+          primaryClause =
+            "Softer ticket size and turnover among funded accounts after the first week.";
+          recommend =
+            "Prioritize session prompts and volatility-window campaigns to rebuild depth without over-discounting.";
+        } else if (k === "vpt_new") {
+          primaryClause = "Shorter post–first-trade engagement among newer traders.";
+          recommend =
+            "Increase post–first trade trading scenarios through mass educational and community content.";
+        } else if (k === "vpt_old") {
+          primaryClause = "Reduced trading intensity of retained traders after the first trade.";
+          recommend =
+            "Increase post–first trade trading scenarios through mass educational and community content.";
+        } else if (k === "registrations") {
+          primaryClause = "Slower net new client intake versus comparable partners.";
+          recommend =
+            "Refresh acquisition creatives, partner landings, and CPL guardrails in weaker geos.";
+        } else if (k === "traders") {
+          primaryClause = "Contracting active trader base versus the prior period benchmark.";
+          recommend =
+            "Layer win-back and reactivation plays on the funded-but-quiet cohort.";
+        } else if (k === "conversion") {
+          primaryClause = "More users stalling between activation and first deposit.";
+          recommend =
+            "Tighten KYC messaging, payout trust cues, and timed nudges through the deposit step.";
+        } else if (k === "start_trading") {
+          primaryClause =
+            "Longer gap from deposit to first trade for a growing share of users.";
+          recommend =
+            "Ship guided first-trade flows, low-risk instrument prompts, and tutorial-led pushes.";
+        } else {
+          primaryClause = "A larger funded cohort sitting dormant between trading sessions.";
+          recommend =
+            "Test volatility-window alerts, watchlist nudges, and segmented re-engagement journeys.";
+        }
+
+        var p1 = kiIntroParagraph1(decline);
+        var p2 = [
+          { text: "Among partners with comparable " },
+          { text: anchor, bold: true },
+          { text: ", " },
+          { text: name, bold: true },
+          { text: " shows " },
+          { text: "above-median " + posLabel, bold: true },
+          {
+            text: " (" + kiFormatPct(actPartner) + " vs " + kiFormatPct(actMed) + "), but ",
+          },
+          { text: "below-median " + retLabel, bold: true },
+          { text: " (" + negPartnerStr + " vs " + negMedStr + ")." },
+        ];
+        var primaryConstraint = [
+          { text: primaryClause + " This results in slower progress on " },
+          { text: largestName, bold: true },
+          { text: " and caps commission upside by an estimated " },
+          { text: capLo + "–" + capHi + "%", bold: true },
+          { text: " over the next 2–3 weeks." },
+        ];
+        var recommendedFocus = [{ text: recommend }];
+
+        var title = period === "month" ? "Key Insight of the Month" : "Key Insight of the Week";
+        var cmp = cmpLabel(period);
+        var html =
+          '<div class="crm-key-insight__shell">' +
+          '<div class="crm-key-insight__body">' +
+          '<div class="crm-key-insight__narrative">' +
+          '<h3 id="partner-key-insight-heading" class="crm-key-insight__heading">' +
+          escapeHtmlText(title) +
+          '</h3>' +
+          '<p class="crm-key-insight__text">' +
+          kiSegsToHtml(p1) +
+          '</p><p class="crm-key-insight__text">' +
+          kiSegsToHtml(p2) +
+          '</p></div><div class="crm-key-insight__nested">' +
+          '<div class="crm-key-insight__nested-block crm-key-insight__nested-block--constraint" role="group" aria-label="Primary constraint">' +
+          '<span class="crm-key-insight__label">Primary constraint</span>' +
+          '<p class="crm-key-insight__nested-body">' +
+          kiSegsToHtml(primaryConstraint) +
+          '</p></div><div class="crm-key-insight__nested-block crm-key-insight__nested-block--focus" role="group" aria-label="Recommended focus">' +
+          '<span class="crm-key-insight__label">Recommended focus</span>' +
+          '<p class="crm-key-insight__nested-body">' +
+          kiSegsToHtml(recommendedFocus) +
+          '</p></div></div></div></div>';
+        html += buildDriverExtendedContextHtml(snap, cmp);
+        html += buildNextStepsHtml(snap, partnerName);
+        return html;
+      }
+
+      function fillPartnerKeyInsight(period) {
+        if (period === undefined) period = partnerReportPeriod;
+        var el = document.getElementById("partner-key-insight");
+        if (!el) return;
+        var snap = ensurePartnerMetricsSnapshot(period);
+        el.innerHTML = buildPartnerKeyInsightInnerHtml(snap, partnerReportPartnerName, period);
+      }
+
+      function fillPartnerPerformanceGrid(period) {
+        if (period === undefined) period = partnerReportPeriod;
+        var el = document.getElementById("partner-performance-grid");
+        if (!el) return;
+
+        var snap = ensurePartnerMetricsSnapshot(period);
+        var growth = snap.growth;
+        var decline = snap.decline;
+        var commission = snap.commission;
+        var commissionPct = snap.commissionPct;
+        var cmp = snap.cmp;
+        var commissionUp = commissionPct >= 0;
+        var commissionBadgeClass =
+          "crm-metric-badge " +
+          (commissionUp ? "crm-metric-badge--up" : "crm-metric-badge--down");
+        var commissionBadgeCore =
+          commissionPct > 0
+            ? "+" + commissionPct + "% " + cmp
+            : commissionPct < 0
+              ? "−" + Math.abs(commissionPct) + "% " + cmp
+              : "0% " + cmp;
+        var commissionTitle =
+          period === "month"
+            ? "Total Commission Paid (Last Full Month)"
+            : "Total Commission Paid (Last Full Week)";
+
+        el.innerHTML =
+          '<div class="crm-metric-card">' +
+          '<div class="crm-metric-card__label">Top Growth Driver</div>' +
+          '<div class="crm-metric-card__main">' +
+          "<span>" +
+          growth.main +
+          "</span>" +
+          '<span class="crm-metric-badge crm-metric-badge--up">' +
+          growth.badge +
+          "</span></div>" +
+          '<div class="crm-metric-card__sub">' +
+          growth.sub +
+          "</div></div>" +
+          '<div class="crm-metric-card">' +
+          '<div class="crm-metric-card__label">Top Decline Driver</div>' +
+          '<div class="crm-metric-card__main">' +
+          "<span>" +
+          decline.line +
+          "</span>" +
+          '<span class="crm-metric-badge crm-metric-badge--down">−' +
+          decline.pct +
+          "% " +
+          decline.cmp +
+          "</span></div>" +
+          '<div class="crm-metric-card__sub">' +
+          decline.sub +
+          "</div></div>" +
+          '<div class="crm-metric-card">' +
+          '<div class="crm-metric-card__label">' +
+          commissionTitle +
+          "</div>" +
+          '<div class="crm-metric-card__main">' +
+          "<span>" +
+          formatUsd(commission) +
+          "</span>" +
+          '<span class="' +
+          commissionBadgeClass +
+          '">' +
+          commissionBadgeCore +
+          "</span></div>" +
+          '<div class="crm-metric-card__sub">' +
+          snap.commissionSub +
+          "</div></div>" +
+          '<div class="crm-metric-card">' +
+          '<div class="crm-metric-card__label">Metric with the Largest Delta</div>' +
+          '<div class="crm-metric-card__main">' +
+          snap.largestHtml +
+          "</div>" +
+          '<div class="crm-metric-card__sub">' +
+          snap.largestSub +
+          "</div></div>";
+        fillPartnerInternalTrendsFromSnap(snap);
+        updatePartnerPeriodRangeLabel(period);
+        fillPartnerKeyInsight(period);
+      }
+
+      function showPartnerView(partnerName) {
+        var lp = document.getElementById("users-list-panel");
+        var pp = document.getElementById("users-partner-panel");
+        var heading = document.getElementById("partner-info-heading");
+        if (heading && partnerName) {
+          heading.textContent = "Performance Report — " + partnerName;
+        }
+        partnerReportPartnerName = partnerName || "";
+        setPartnerCrmDetailLink(partnerName || null);
+        var listSnap = partnerListSnapshots[partnerName];
+        if (listSnap) {
+          partnerMetricsSnapshot = {
+            week: listSnap.week,
+            month: listSnap.month,
+          };
+          partnerReportPeriod = userListReportPeriod;
+        } else {
+          partnerMetricsSnapshot = {
+            week: createRandomPartnerSnapshot("week"),
+            month: createRandomPartnerSnapshot("month"),
+          };
+          partnerListSnapshots[partnerName] = {
+            week: partnerMetricsSnapshot.week,
+            month: partnerMetricsSnapshot.month,
+          };
+          partnerReportPeriod = userListReportPeriod;
+        }
+        document.querySelectorAll("#users-partner-panel .partner-period-chip").forEach(function (c) {
+          c.classList.toggle("is-active", c.getAttribute("data-period") === partnerReportPeriod);
+        });
+        updatePartnerPeriodRangeLabel(partnerReportPeriod);
+        fillPartnerPerformanceGrid(partnerReportPeriod);
+        if (!lp || !pp) return;
+        lp.classList.remove("is-visible");
+        pp.classList.add("is-visible");
+      }
+
+      function shufflePartnerNames(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i];
+          a[i] = a[j];
+          a[j] = t;
+        }
+        return a;
+      }
+
+      function renderUserListTable(period) {
+        if (period === undefined) period = userListReportPeriod;
+        var el = document.getElementById("user-list-rows");
+        if (!el || !userListPartnerNames.length) return;
+        var p = period === "month" ? "month" : "week";
+        var avatarSvg =
+          '<span class="user-table-partner__avatar" aria-hidden="true"><svg viewBox="64 64 896 896" focusable="false" width="20" height="20" fill="currentColor"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.63 375.63 0 00-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 00-80.6 119.5A371.7 371.7 0 00136 901.8a8 8 0 008 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 008-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z"/></svg></span>';
+        var thead =
+          "<thead><tr>" +
+          '<th scope="col">Partner</th>' +
+          '<th scope="col">Top Growth Driver</th>' +
+          '<th scope="col">Top Decline Driver</th>' +
+          '<th scope="col">Commission Paid</th>' +
+          '<th scope="col">Largest Delta</th>' +
+          "</tr></thead>";
+        var rows = [];
+        var i;
+        for (i = 0; i < userListPartnerNames.length; i++) {
+          var name = userListPartnerNames[i];
+          var snap = partnerListSnapshots[name][p];
+          var safeName = String(name)
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/</g, "&lt;");
+          var growth = snap.growth;
+          var decline = snap.decline;
+          var commAmt = snap.commission;
+          var commPct = snap.commissionPct;
+          var partnerCell =
+            '<div class="user-table-partner">' +
+            avatarSvg +
+            '<span class="user-table-partner__name">' +
+            escapeHtmlText(name) +
+            "</span></div>";
+          rows.push(
+            '<tr class="user-table-row" tabindex="0" role="button" data-goto-partner data-partner-name="' +
+              safeName +
+              "\" onclick=\"showPartnerView(this.getAttribute('data-partner-name'))\" onkeydown=\"if(event.key==='Enter'||event.key===' '){event.preventDefault();showPartnerView(this.getAttribute('data-partner-name'));}\">" +
+              '<td class="user-table-partner-cell">' +
+              partnerCell +
+              "</td>" +
+              "<td>" +
+              buildUserListMetricCell(growth.metricShort, tableBadgeStripCompare(growth.badge), true) +
+              "</td>" +
+              "<td>" +
+              buildUserListMetricCell(
+                declineMetricShortLabel(decline.kind),
+                "−" + decline.pct + "%",
+                false
+              ) +
+              "</td>" +
+              "<td>" +
+              buildUserListMetricCell(
+                formatUsd(commAmt),
+                commPct > 0
+                  ? "+" + commPct + "%"
+                  : commPct < 0
+                    ? "−" + Math.abs(commPct) + "%"
+                    : "0%",
+                commPct >= 0
+              ) +
+              "</td>" +
+              "<td>" +
+              buildUserListMetricCell(
+                snap.largestMetricName,
+                tableBadgeStripCompare(snap.largestBadgeText),
+                snap.largestPositive
+              ) +
+              "</td>" +
+              "</tr>"
+          );
+        }
+        el.innerHTML =
+          '<table class="user-metric-table">' + thead + "<tbody>" + rows.join("") + "</tbody></table>";
+        updateUserListPeriodRangeLabel(period);
+      }
+
+      var PARTNER_NAME_POOL = [
+        "James Wilson",
+        "Emma Anderson",
+        "Oliver Brown",
+        "Sophia Davis",
+        "Liam Miller",
+        "Ava Garcia",
+        "Noah Martinez",
+        "Mia Rodriguez",
+        "Ethan Lee",
+        "Isabella Walker",
+        "Lucas Hall",
+        "Charlotte Young",
+        "Mason King",
+        "Amelia Wright",
+        "Logan Scott",
+        "Harper Green",
+        "Aiden Baker",
+        "Evelyn Adams",
+        "Jackson Nelson",
+        "Abigail Carter",
+        "Henry Mitchell",
+        "Ella Perez",
+        "Sebastian Roberts",
+        "Scarlett Turner",
+        "Jack Phillips",
+        "Victoria Campbell",
+        "Owen Parker",
+        "Grace Evans",
+        "Wyatt Edwards",
+        "Chloe Collins",
+        "Daniel Stewart",
+        "Luna Sanchez",
+        "Matthew Morris",
+        "Nora Rogers",
+        "Ryan Reed",
+      ];
+
+      (function initUserListRows() {
+        var el = document.getElementById("user-list-rows");
+        if (!el) return;
+        var names = shufflePartnerNames(PARTNER_NAME_POOL).slice(0, 22);
+        userListPartnerNames = names;
+        partnerListSnapshots = {};
+        var i;
+        for (i = 0; i < names.length; i++) {
+          partnerListSnapshots[names[i]] = {
+            week: createRandomPartnerSnapshot("week"),
+            month: createRandomPartnerSnapshot("month"),
+          };
+        }
+        userListReportPeriod = "week";
+        document.querySelectorAll("#users-list-panel .user-list-period-chip").forEach(function (c) {
+          c.classList.toggle("is-active", c.getAttribute("data-period") === "week");
+        });
+        renderUserListTable("week");
+      })();
+
+      (function () {
+        var railBtns = document.querySelectorAll(".crm-rail__btn[data-screen]");
+        var screenUsers = document.getElementById("crm-screen-users");
+        var screenHome = document.getElementById("crm-screen-home");
+
+        var usersListPanel = document.getElementById("users-list-panel");
+        var usersPartnerPanel = document.getElementById("users-partner-panel");
+
+        function resetUsersSubpanels() {
+          if (!usersListPanel || !usersPartnerPanel) return;
+          usersListPanel.classList.add("is-visible");
+          usersPartnerPanel.classList.remove("is-visible");
+          resetPartnerInfoHeading();
+        }
+
+        function setScreen(which) {
+          if (!screenUsers || !screenHome) return;
+          var isUsers = which === "users";
+          screenUsers.classList.toggle("is-active", isUsers);
+          screenHome.classList.toggle("is-active", !isUsers);
+          screenUsers.setAttribute("aria-hidden", isUsers ? "false" : "true");
+          screenHome.setAttribute("aria-hidden", isUsers ? "true" : "false");
+          if (isUsers) {
+            screenHome.setAttribute("hidden", "");
+            screenUsers.removeAttribute("hidden");
+            resetUsersSubpanels();
+            } else {
+            screenUsers.setAttribute("hidden", "");
+            screenHome.removeAttribute("hidden");
+          }
+        }
+
+        var partnerBackBtn = document.getElementById("partner-back-btn");
+        if (partnerBackBtn) {
+          partnerBackBtn.addEventListener("click", function () {
+            resetUsersSubpanels();
+          });
+        }
+
+        document.querySelectorAll("#users-partner-panel .partner-period-chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var p = chip.getAttribute("data-period");
+            if (!p) return;
+            partnerReportPeriod = p;
+            document.querySelectorAll("#users-partner-panel .partner-period-chip").forEach(function (c) {
+              c.classList.toggle("is-active", c.getAttribute("data-period") === p);
+            });
+            updatePartnerPeriodRangeLabel(p);
+            fillPartnerPerformanceGrid(p);
+          });
+        });
+
+        document.querySelectorAll("#users-list-panel .user-list-period-chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var p = chip.getAttribute("data-period");
+            if (!p) return;
+            userListReportPeriod = p;
+            document.querySelectorAll("#users-list-panel .user-list-period-chip").forEach(function (c) {
+              c.classList.toggle("is-active", c.getAttribute("data-period") === p);
+            });
+            renderUserListTable(p);
+          });
+        });
+
+        railBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var screen = btn.getAttribute("data-screen");
+            railBtns.forEach(function (b) {
+              b.classList.toggle("is-active", b === btn);
+            });
+            setScreen(screen);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
